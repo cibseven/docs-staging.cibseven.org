@@ -4457,20 +4457,20 @@
 <h3 id="highlights">Highlights</h3>
 <ul>
 <li><strong>Security</strong> The legacy Cockpit webapp checks the permissions for process definitions, process instances and incidents again when the process engine setting <code>disabledPermissions</code> has entries (fixes <code>CVE-2026-109433</code>)</li>
-<li><strong>Security</strong> 46 CVEs resolved (3 Critical, 11 High, 18 Medium, 14 Low), among them <code>CVE-2026-110879</code> (<code>jackson-databind</code>), <code>CVE-2026-119078</code> (<code>commons-codec</code>) and <code>GHSA-vx3p-v6cf-vfjw</code> (FEEL engine), and the others by the MyBatis, <code>org.json</code> and Alpine base image updates</li>
+<li><strong>Security</strong> 46 CVEs resolved (3 Critical, 11 High, 18 Medium, 14 Low), among them <code>CVE-2026-110879</code> (<code>jackson-databind</code>), <code>CVE-2026-119078</code> (<code>commons-codec</code>, except in the WildFly distribution) and <code>GHSA-vx3p-v6cf-vfjw</code> (FEEL engine), and the others by the MyBatis, <code>org.json</code> and Alpine base image updates</li>
 <li><strong>Distributions</strong> The start scripts of the Tomcat, WildFly and Run distributions generate a valid <code>jwtSecret</code> for the webclient regardless of the locale, so the webclient starts</li>
 </ul>
 
-<h3 id="breaking-changes">Breaking Changes</h3>
+<h3 id="improvements-in-permission-handling">Improvements in Permission Handling</h3>
 <ul>
-<li><strong>Legacy Cockpit permission checks with <code>disabledPermissions</code>.</strong> If authorization is enabled and the process engine setting <a href="/manual/3.0/reference/deployment-descriptors/tags/process-engine/#disabledPermissions"><code>disabledPermissions</code></a> has any entry, the plugin queries of the legacy Cockpit webapp (<code>/camunda/app/cockpit/</code>) for process definitions, process instances and incidents skipped their <code>READ</code> and <code>READ_INSTANCE</code> checks, so every user who could log in to Cockpit saw all of them. They now skip a check only if <code>disabledPermissions</code> lists that permission itself, as the process engine does. Users who relied on this now see only the process definitions, process instances and incidents they are authorized for: grant them <code>READ</code> on the process definitions, and <code>READ_INSTANCE</code> on the process definitions or <code>READ</code> on the process instances they need. Installations without authorization, with an empty <code>disabledPermissions</code> (the default) or without the legacy Cockpit webapp are not affected</li>
+<li><strong>Legacy Cockpit applies <code>disabledPermissions</code> per permission.</strong> With authorization enabled, the plugin queries of the legacy Cockpit webapp (<code>/camunda/app/cockpit/</code>) for process definitions, process instances and incidents now skip a <code>READ</code> or <code>READ_INSTANCE</code> check only if the process engine setting <a href="/manual/3.0/reference/deployment-descriptors/tags/process-engine/#disabledPermissions"><code>disabledPermissions</code></a> lists that permission itself, as the process engine does; before, any entry turned these checks off. Users see the process definitions, process instances and incidents they are authorized for: <code>READ</code> on the process definitions, and <code>READ_INSTANCE</code> on the process definitions or <code>READ</code> on the process instances. Installations without authorization, with an empty <code>disabledPermissions</code> (the default) or without the legacy Cockpit webapp see no change</li>
 </ul>
 
 <h3 id="bug-fixes">Bug Fixes</h3>
 
 <h4 id="security">Security</h4>
 <ul>
-<li>The legacy Cockpit webapp showed all process definitions, process instances and incidents, including business keys, variables and incident messages, to every user who could log in to Cockpit, if authorization was enabled and the process engine setting <code>disabledPermissions</code> had an entry unrelated to them, for example a task permission. The permission checks apply again, see Breaking Changes (fixes <code>CVE-2026-109433</code>)</li>
+<li>The legacy Cockpit webapp showed all process definitions, process instances and incidents, including business keys, variables and incident messages, to every user who could log in to Cockpit, if authorization was enabled and the process engine setting <code>disabledPermissions</code> had an entry unrelated to them, for example a task permission. The permission checks apply again, see Improvements in Permission Handling (fixes <code>CVE-2026-109433</code>)</li>
 <li>The FEEL engine invoked Java functions passed as arguments although external functions were disabled, so a FEEL expression in a decision or a process could call Java methods. Fixed by the update of <code>feel-engine</code> to <code>1.19.6</code> (fixes <code>GHSA-vx3p-v6cf-vfjw</code>)</li>
 </ul>
 
@@ -4489,7 +4489,7 @@
 <h4 id="dependency-updates">Dependency Updates</h4>
 <ul>
 <li>Update <code>Jackson</code> 2 from <code>2.21.7</code> to <code>2.21.8</code> and <code>Jackson</code> 3 from <code>3.1.7</code> to <code>3.1.8</code>, including the Jackson modules of the WildFly distribution and the webclient, fixing <code>CVE-2026-110879</code></li>
-<li>Update <code>commons-codec</code> to <code>1.23.0</code> in all distributions (before: <code>1.15</code> in the engine REST API, and the versions that other libraries brought), fixing <code>CVE-2026-119078</code></li>
+<li>Update <code>commons-codec</code> to <code>1.23.0</code> in the artifacts of CIB seven (before: <code>1.15</code> in the engine REST API, and the versions that other libraries brought), fixing <code>CVE-2026-119078</code>. The WildFly distribution and the WildFly Docker images still contain the <code>commons-codec</code> <code>1.17.2</code> module of WildFly itself</li>
 <li>Update <code>MyBatis</code> from <code>3.5.15</code> to <code>3.5.20</code> (shaded OGNL <code>3.4.18</code>), fixing <code>CVE-2026-113730</code></li>
 <li>Update <code>feel-engine</code> from <code>1.19.3</code> to <code>1.19.6</code>, fixing <code>GHSA-vx3p-v6cf-vfjw</code></li>
 <li>Update <code>cibseven-license-check</code> from <code>1.0.1</code> to <code>1.0.2</code>, which brings <code>org.json</code> <code>20260814</code> instead of <code>20250517</code>, fixing <code>CVE-2026-59171</code></li>
@@ -4501,7 +4501,7 @@
 <h5 id="critical-severity">Critical Severity</h5>
 <ul>
 <li><strong><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-110879">CVE-2026-110879</a></strong> - Critical vulnerability in <code>jackson-databind</code>, fixed in Jackson <code>2.21.8</code> and <code>3.1.8</code>. Affects <code>com.fasterxml.jackson.core:jackson-databind</code>, <code>tools.jackson.core:jackson-databind</code>.</li>
-<li><strong><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-119078">CVE-2026-119078</a></strong> - Repeated <code>doFinalize()</code> calls of the <code>Blake3</code> class of Apache Commons Codec return the same output, so keys derived as in its Javadoc example are identical. CIB seven does not use <code>Blake3</code>. Affects <code>commons-codec:commons-codec</code>. - CVSS 9.1.</li>
+<li><strong><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-119078">CVE-2026-119078</a></strong> - Repeated <code>doFinalize()</code> calls of the <code>Blake3</code> class of Apache Commons Codec return the same output, so keys derived as in its Javadoc example are identical. CIB seven does not use <code>Blake3</code>. The artifacts of CIB seven now bring only <code>1.23.0</code>; the WildFly distribution and the WildFly Docker images still contain the <code>commons-codec</code> <code>1.17.2</code> module of WildFly itself, so scanners still report this CVE there. Affects <code>commons-codec:commons-codec</code>. - CVSS 9.1.</li>
 <li><strong><a href="https://github.com/advisories/GHSA-vx3p-v6cf-vfjw">GHSA-vx3p-v6cf-vfjw</a></strong> - The FEEL engine invoked a Java function passed as an argument although external functions were disabled, so a FEEL expression in a decision or a process could call Java methods. Affects <code>org.camunda.feel:feel-engine</code>. - CVSS 9.9.</li>
 </ul>
 
@@ -4571,7 +4571,7 @@
     <li>
       <ul>
         <li><a href="#highlights">Highlights</a></li>
-        <li><a href="#breaking-changes">Breaking Changes</a></li>
+        <li><a href="#improvements-in-permission-handling">Improvements in Permission Handling</a></li>
         <li><a href="#bug-fixes">Bug Fixes</a>
           <ul>
             <li><a href="#security">Security</a></li>

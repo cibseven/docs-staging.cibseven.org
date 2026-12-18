@@ -4457,17 +4457,10 @@
 <h3 id="highlights">Highlights</h3>
 <ul>
 <li><strong>Security</strong> The webclient no longer puts the login token into URLs, and deploying from the Modeler to another CIB seven instance asks for credentials of that instance instead of sending the current session</li>
-<li><strong>Security</strong> 45 CVEs resolved (4 Critical, 15 High, 18 Medium, 8 Low), among them <code>CVE-2026-110879</code> (<code>jackson-databind</code>), <code>CVE-2026-119078</code> (<code>commons-codec</code>), <code>CVE-2026-82617</code> (<code>opennlp-tools</code> in the AI Agent Connector) and <code>CVE-2026-133325</code> (Apache Tomcat), and the others by the Apache Tomcat, WildFly, MyBatis and Alpine base image updates</li>
+<li><strong>Security</strong> 45 CVEs resolved (4 Critical, 15 High, 18 Medium, 8 Low), among them <code>CVE-2026-110879</code> (<code>jackson-databind</code>), <code>CVE-2026-119078</code> (<code>commons-codec</code>, except in the WildFly distribution), <code>CVE-2026-82617</code> (<code>opennlp-tools</code> in the AI Agent Connector) and <code>CVE-2026-133325</code> (Apache Tomcat), and the others by the Apache Tomcat, WildFly, MyBatis and Alpine base image updates</li>
 <li><strong><a href="/manual/latest/reference/connect/ai-agent-connector/">AI Agent Connector</a></strong> Limit the output tokens, the time and the temperature of a model call in the element templates, and run an <a href="/manual/latest/user-guide/process-engine/agentic-ad-hoc-subprocess/">agentic ad hoc sub process</a> <em>(beta)</em> with tools on the default model</li>
 <li><strong><a href="/manual/latest/user-guide/process-engine/ad-hoc-subprocess/">Ad hoc sub process</a></strong> A Modeler template for the plain ad hoc sub process, and all templates of CIB seven in one category with a link to their page in the manual</li>
 <li><strong>Webclient</strong> The process definition and process instance pages load faster and explain what is missing instead of staying empty, and task cards show the process name also for tasks of older process versions</li>
-</ul>
-
-<h3 id="breaking-changes">Breaking Changes</h3>
-<ul>
-<li><strong>Direct Provider artifact.</strong> The <a href="/manual/latest/webapps/configuration-options/core-configuration/direct-provider/">Direct Provider</a> (<code>org.cibseven.webapp:cibseven-direct-provider</code>, class <code>org.cibseven.webapp.providers.SevenDirectProvider</code>) is now built with the process engine and released with the engine version; its coordinates and package stay the same. <code>cibseven-webclient-core</code> no longer depends on it, so the webclient war <code>cibseven-webclient-web</code> no longer contains it. CIB seven Run, the Tomcat and WildFly distributions, the Docker images and the Spring Boot starter <code>cibseven-bpm-spring-boot-starter-webapp-core</code> include it as before. If you build your own application on <code>cibseven-webclient-core</code>, or deploy the webclient war into a Tomcat or WildFly with a shared engine yourself, and set <code>cibseven.webclient.bpm.provider</code> to <code>SevenDirectProvider</code>, add <code>org.cibseven.webapp:cibseven-direct-provider</code> <code>3.0.1</code>; in a war, put it into <code>WEB-INF/lib</code> together with its dependencies <code>cibseven-engine-rest-core</code>, <code>commons-fileupload</code>, <code>jackson-jakarta-rs-base</code> and <code>jackson-jakarta-rs-json-provider</code>, as the distributions do. Otherwise creating the <code>bpmProvider</code> bean fails with <code>Could not find class [org.cibseven.webapp.providers.SevenDirectProvider]</code> and the webclient does not start</li>
-<li><strong>Modeler: deploying to another instance asks for credentials.</strong> <em>Deploy in another instance</em> in the deploy dialog of the <a href="/manual/latest/webapps/modeler/">Modeler</a> no longer deploys as the logged-in user, which sent the session token of the webclient to the URL entered in the dialog. <em>As another user</em> is now switched on and locked, and <strong>Deploy</strong> and <strong>Start process</strong> stay disabled until a user name and password, or a token, for that instance are entered. See <a href="/manual/latest/webapps/modeler/user-guide/bpmn-modeling/#deploying-to-cib-seven-engine">Deploying to CIB seven Engine</a></li>
-<li><strong>AI Agent Connector: time limit for Responses API calls.</strong> With a reasoning summary, the <a href="/manual/latest/reference/connect/ai-agent-connector/">AI Agent Connector</a> calls the Responses API, which had no time limit before. One model call there now waits at most four minutes, below the lock time of the job executor; a longer call fails. Set the new input <code>timeout</code> (field <em>Timeout</em> in the group <em>Model settings</em>, an ISO 8601 duration such as <code>PT10M</code>) for models that need longer. Chat Completions calls keep their 60 seconds per attempt</li>
 </ul>
 
 <h3 id="configuration-changes">Configuration Changes</h3>
@@ -4491,12 +4484,23 @@
 <li>The hints of the AI Agent template are shorter, and the <em>Documents</em> hint no longer promises that a PDF always reaches the model as a PDF</li>
 </ul>
 
+<h3 id="enhancements">Enhancements</h3>
+<ul>
+<li><strong>Direct Provider built with the engine.</strong> The <a href="/manual/latest/webapps/configuration-options/core-configuration/direct-provider/">Direct Provider</a> (<code>org.cibseven.webapp:cibseven-direct-provider</code>, class <code>org.cibseven.webapp.providers.SevenDirectProvider</code>) is now built and released with the process engine; its coordinates and package stay the same. CIB seven Run, the Tomcat and WildFly distributions, the Docker images and the Spring Boot starter <code>cibseven-bpm-spring-boot-starter-webapp-core</code> include it as before. If you use it in your own application on <code>cibseven-webclient-core</code> or in the webclient war <code>cibseven-webclient-web</code>, add <code>org.cibseven.webapp:cibseven-direct-provider</code> <code>3.0.1</code> and its dependencies, as the distributions do</li>
+<li><strong>AI Agent Connector: time limit for Responses API calls.</strong> With a reasoning summary, the <a href="/manual/latest/reference/connect/ai-agent-connector/">AI Agent Connector</a> calls the Responses API. A model call there now waits at most four minutes, below the lock time of the job executor. For models that need longer, set the new input <code>timeout</code> (field <em>Timeout</em> in the group <em>Model settings</em>, an ISO 8601 duration such as <code>PT10M</code>). Chat Completions calls keep their 60 seconds per attempt</li>
+</ul>
+
+<h3 id="improvements-in-permission-handling">Improvements in Permission Handling</h3>
+<ul>
+<li><strong>Modeler: credentials for deploying to another instance.</strong> <em>Deploy in another instance</em> in the deploy dialog of the <a href="/manual/latest/webapps/modeler/">Modeler</a> now deploys with credentials for that instance and never sends the session token of the webclient to the URL entered in the dialog. <em>As another user</em> is switched on and locked while <em>Deploy in another instance</em> is on, and <strong>Deploy</strong> and <strong>Start process</strong> are enabled once a user name and password, or a token, for that instance are entered. See <a href="/manual/latest/webapps/modeler/user-guide/bpmn-modeling/#deploying-to-cib-seven-engine">Deploying to CIB seven Engine</a></li>
+</ul>
+
 <h3 id="bug-fixes">Bug Fixes</h3>
 
 <h4 id="security">Security</h4>
 <ul>
 <li>The deployment view sent the login token of the user as a URL query value when it showed a form or HTML resource, so the token could end up in the access logs of servers and proxies and in the browser history. The <code>Authorization</code> header now authenticates the request; the <code>token</code> query value of <code>GET services/v1/process/deployments/{deploymentId}/resources/{resourceId}/data</code> is optional and ignored</li>
-<li><em>Deploy in another instance</em> in the Modeler sent the session token of the webclient to the URL entered in the dialog; it now requires credentials for that instance, see Breaking Changes</li>
+<li><em>Deploy in another instance</em> in the Modeler sent the session token of the webclient to the URL entered in the dialog; it now requires credentials for that instance, see Improvements in Permission Handling</li>
 </ul>
 
 <h4 id="process-engine">Process Engine</h4>
@@ -4510,7 +4514,7 @@
 
 <h4 id="rest-api">REST API</h4>
 <ul>
-<li>In applications that use Jackson <code>3.2</code>, creating a filter failed with HTTP 400 (<code>invalid resource type 'null'</code>), since the filter lost its resource type. CIB seven ships Jackson <code>3.1.8</code></li>
+<li>In applications that use Jackson <code>3.2</code>, creating a filter failed with HTTP 400 (<code>invalid resource type 'null'</code>), since the filter lost its resource type. CIB seven ships Jackson <code>3.1.8</code>. Jackson <code>3.2</code> is still not supported in 3.0.x, since the REST API cannot read process instance modification instructions with it</li>
 </ul>
 
 <h4 id="process-definitions-and-instances">Process Definitions and Instances</h4>
@@ -4573,7 +4577,7 @@
 <li>Update Apache Tomcat from <code>11.0.27</code> to <code>11.0.30</code> (Tomcat distribution, Spring Boot starters, CIB seven Run and the executable webclient war), fixing <code>CVE-2026-133325</code> and the Tomcat CVEs of <code>11.0.29</code> below</li>
 <li>Update WildFly from <code>42.0.0</code> to <code>42.0.1</code> (WildFly Core from <code>34.0.0</code> to <code>34.0.1</code>) (WildFly distribution), which fixes the WildFly CVEs below and IIOP flaws (IIOP is only enabled in <code>standalone-full.xml</code>, whose IIOP subsystem now uses the schema <code>4.0</code> without a change in behavior), and ships Netty <code>4.1.141</code>, WSS4J <code>4.0.3</code> and Bouncy Castle <code>1.87</code></li>
 <li>Update <code>Jackson</code> 2 from <code>2.21.7</code> to <code>2.21.8</code> and <code>Jackson</code> 3 from <code>3.1.7</code> to <code>3.1.8</code>, fixing <code>CVE-2026-110879</code>; the WildFly distribution replaces the Jackson 2 modules of WildFly with this version</li>
-<li>Update <code>commons-codec</code> from <code>1.17.1</code> and <code>1.21.0</code> to <code>1.23.0</code> in all distributions, fixing <code>CVE-2026-119078</code></li>
+<li>Update <code>commons-codec</code> from <code>1.17.1</code> and <code>1.21.0</code> to <code>1.23.0</code> in the artifacts of CIB seven, fixing <code>CVE-2026-119078</code>. The WildFly distribution and the WildFly Docker images still contain the <code>commons-codec</code> <code>1.17.2</code> module of WildFly itself</li>
 <li>Update <code>MyBatis</code> from <code>3.5.15</code> to <code>3.5.20</code> (shaded OGNL <code>3.4.18</code>), fixing <code>CVE-2026-113730</code></li>
 <li>Update <code>opennlp-tools</code> from <code>2.5.9</code> to <code>2.5.12</code> and <code>pdfbox</code> from <code>3.0.7</code> to <code>3.0.8</code> (<a href="/manual/latest/reference/connect/ai-agent-connector/">AI Agent Connector</a>), fixing <code>CVE-2026-82617</code> and <code>CVE-2026-33929</code></li>
 <li>Update <code>cibseven-mcp-restapi</code> from <code>0.0.6</code> to <code>0.0.7</code> (CIB seven Run), which brings Spring AI <code>2.1.0</code> and the MCP Java SDK <code>2.2.0</code></li>
@@ -4587,7 +4591,7 @@
 <h5 id="critical-severity">Critical Severity</h5>
 <ul>
 <li><strong><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-110879">CVE-2026-110879</a></strong> - Critical vulnerability in <code>jackson-databind</code>, fixed in Jackson <code>2.21.8</code> and <code>3.1.8</code>. Affects <code>com.fasterxml.jackson.core:jackson-databind</code>, <code>tools.jackson.core:jackson-databind</code>.</li>
-<li><strong><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-119078">CVE-2026-119078</a></strong> - Repeated <code>doFinalize()</code> calls of the <code>Blake3</code> class of Apache Commons Codec return the same output, so keys derived as in its Javadoc example are identical. CIB seven does not use <code>Blake3</code>. Affects <code>commons-codec:commons-codec</code>. - CVSS 9.1.</li>
+<li><strong><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-119078">CVE-2026-119078</a></strong> - Repeated <code>doFinalize()</code> calls of the <code>Blake3</code> class of Apache Commons Codec return the same output, so keys derived as in its Javadoc example are identical. CIB seven does not use <code>Blake3</code>. The artifacts of CIB seven now bring only <code>1.23.0</code>; the WildFly distribution and the WildFly Docker images still contain the <code>commons-codec</code> <code>1.17.2</code> module of WildFly itself, so scanners still report this CVE there. Affects <code>commons-codec:commons-codec</code>. - CVSS 9.1.</li>
 <li><strong><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-133325">CVE-2026-133325</a></strong> - Vulnerability in the clustering of Apache Tomcat with TLS-PSK and TLS 1.3, fixed in <code>11.0.30</code>. CIB seven does not use Tomcat clustering. Affects <code>org.apache.tomcat</code>.</li>
 <li><strong><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-82617">CVE-2026-82617</a></strong> - Crafted text can make the built-in email and URL pattern finders of Apache OpenNLP very slow (regular expression denial of service); this only matters if the AI Agent Connector runs these finders on untrusted text. Affects <code>org.apache.opennlp:opennlp-tools</code>. - CVSS 9.8.</li>
 </ul>
@@ -4656,7 +4660,6 @@
     <li>
       <ul>
         <li><a href="#highlights">Highlights</a></li>
-        <li><a href="#breaking-changes">Breaking Changes</a></li>
         <li><a href="#configuration-changes">Configuration Changes</a></li>
         <li><a href="#new-features">New Features</a>
           <ul>
@@ -4664,6 +4667,8 @@
             <li><a href="#element-templates">Element Templates</a></li>
           </ul>
         </li>
+        <li><a href="#enhancements">Enhancements</a></li>
+        <li><a href="#improvements-in-permission-handling">Improvements in Permission Handling</a></li>
         <li><a href="#bug-fixes">Bug Fixes</a>
           <ul>
             <li><a href="#security">Security</a></li>
