@@ -5539,7 +5539,7 @@
   <p>The agent endpoints exist only in the enterprise edition with <code>cibseven.webclient.modeler.ai.enabled: true</code>. See <a href="/manual/3.0/webapps/modeler/user-guide/bpmn-ai-chat/">BPMN AI Agent</a>.</p>
 </div>
 
-<p>The agent endpoints are mounted under <code>{basePath}/agent</code>. They are the interface between the agent panels of the modeler and the server; they need an authenticated user and a valid license.</p>
+<p>The agent endpoints are mounted under <code>{basePath}/agent</code>. They are the interface between the agent panels of the modeler and the server; they need an authenticated user, a valid license and, from 3.0.1, the application <code>ACCESS</code> permission for the <code>modeler</code> resource, like the other endpoints of this page. Without it, they answer <code>403 Forbidden</code>, see <a href="/manual/3.0/webapps/modeler/configuration/authentication/">Authentication</a>.</p>
 <p><strong>Base URL:</strong> <code>{basePath}/agent</code></p>
 <table class="table-2col">
   <thead>

@@ -4462,6 +4462,7 @@
 </ul>
 
 <h3 id="improvements-in-permission-handling">Improvements in Permission Handling</h3>
+<p>Update steps and details: <a href="/manual/latest/update/patch-level/#2111-to-2112">Patch Level Update, 2.1.11 to 2.1.12</a>.</p>
 <ul>
 <li><strong>Legacy Cockpit applies <code>disabledPermissions</code> per permission.</strong> With authorization enabled, the plugin queries of the legacy Cockpit webapp (<code>/camunda/app/cockpit/</code>) for process definitions, process instances and incidents now skip a <code>READ</code> or <code>READ_INSTANCE</code> check only if the process engine setting <a href="/manual/latest/reference/deployment-descriptors/tags/process-engine/#disabledPermissions"><code>disabledPermissions</code></a> lists that permission itself, as the process engine does; before, any entry turned these checks off. Users see the process definitions, process instances and incidents they are authorized for: <code>READ</code> on the process definitions, and <code>READ_INSTANCE</code> on the process definitions or <code>READ</code> on the process instances. Installations without authorization, with an empty <code>disabledPermissions</code> (the default) or without the legacy Cockpit webapp see no change</li>
 </ul>
